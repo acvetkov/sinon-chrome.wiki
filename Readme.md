@@ -1,0 +1,271 @@
+## What is it?
+
+Mocks for `chrome.*` extensions [api](https://developer.chrome.com/extensions/api_index) via [sinon stubs](http://sinonjs.org/docs/#stubs).
+
+## Why this is needed?
+
+To run unit tests for chrome extensions.
+
+**Features**
+
+1. Stubs for all methods
+2. Fake chrome events inside
+3. Sinon stubs inside
+
+## How to install
+
+**Install for node**
+
+```bash
+npm install sinon-chrome
+```
+
+Add chrome mock to your tests
+
+```js
+before(function() {
+   global.chrome = require('sinon-chrome');
+   // or
+   global.chrome = require('sinon-chrome/chrome-api').create();
+});
+```
+
+**Create bundle for browser**
+
+```bash
+git clone git@github.com:acvetkov/sinon-chrome.git
+cd sinon-chrome
+npm install
+npm run build
+```
+
+Sinon-chrome bundle will be created in  `sinon-chrome/out/build` directory.
+Just add it to your page as CommonJS/RequireJS/global module.
+
+## How to use
+
+### Methods
+
+You can use all sinon stub api to create chrome methods behavior.
+
+**For example**
+
+```js
+
+global.chrome = require('sinon-chrome');
+
+var domainACookies = [
+   {
+      name: 'a',
+      value: 'b',
+      domain: 'domainA.com'
+   }
+];
+
+var domainBCookies = [
+   {
+      name: 'b',
+      value: 'c',
+      domain: 'domainB.com'
+   }
+];
+
+var allCookies = domainACookies.concat(domainBCookies);
+
+before(function () {
+   chrome.cookies.getAll.withArgs({domain: 'domainA.com'}).yields(domainACookies);
+   chrome.cookies.getAll.withArgs({domain: 'domainB.com'}).yields(domainBCookies);
+   chrome.cookies.getAll.withArgs({}).yields(allCookies);
+});
+
+it('should return correct cookies for domain A', function () {
+   chrome.cookies.getAll({domain: 'domainA.com'}, function (list) {
+      assert.deepEqual(list, domainACookies);
+   });
+});
+
+it('should return correct cookies for domain B', function () {
+   chrome.cookies.getAll({domain: 'domainB.com'}, function (list) {
+      assert.deepEqual(list, domainBCookies);
+   });
+});
+
+it('should return correct cookies for all domains', function () {
+   chrome.cookies.getAll({}, function (list) {
+      assert.deepEqual(list, allCookies);
+   });
+});
+
+```
+
+### Properties
+
+You can define chrome api property values.
+
+**For example**
+
+```js
+chrome.runtime.id = 'test';
+chrome.runtime.lastError = new Error('some error');
+chrome.windows.WINDOW_ID_CURRENT = 100;
+
+console.log(chrome.runtime.id); // test
+console.log(chrome.runtime.lastError); // Error: some error(…)
+console.log(chrome.windows.WINDOW_ID_CURRENT); // 100
+
+chrome.reset(); // or chrome.flush();
+
+console.log(chrome.runtime.id); // undefined
+console.log(chrome.runtime.lastError); // undefined
+console.log(chrome.windows.WINDOW_ID_CURRENT); // undefined
+```
+
+### Events
+
+You can can manipulate by chrome events by manual triggering with custom params.
+
+**For example**
+
+```js
+var handler = sinon.spy();
+chrome.cookies.onChanged.addListener(handler);
+
+chrome.cookies.onChanged.trigger(1, 2, 3);
+handler.withArgs(1, 2, 3).callCount; // 1
+
+chrome.cookies.onChanged.trigger(1, 2, 3);
+handler.withArgs(1, 2, 3).callCount; // 2
+
+// remove listener
+chrome.cookies.onChanged.removeListener(handler);
+chrome.cookies.onChanged.trigger(1, 2, 3);
+chrome.cookies.onChanged.trigger(1, 2, 3);
+handler.withArgs(1, 2, 3).callCount; // 2
+```
+
+To reset stubs data and properties values, you should call `chrome.reset`.
+
+**For example**
+
+```js
+chrome.tabs.getAll();
+chrome.tabs.getAll();
+
+chrome.runtime.id = 'test_id';
+
+console.log(chrome.tabs.getAll.callCount); // 2
+console.log(chrome.runtime.id); // test_id
+
+chrome.reset();
+console.log(chrome.tabs.getAll.callCount); // 0
+console.log(chrome.runtime.id); // undefined
+```
+
+To reset stubs behavior, you should call `chrome.flush`.
+
+**For example**
+
+```js
+chrome.runtime.getURL.returns('url');
+chrome.tabs.query.yields([1, 2, 3]);
+console.log(chrome.runtime.getURL()); // url
+chrome.tabs.query({}, function tabsHandler(list) {
+   console.log(list); // [1, 2, 3]
+});
+
+chrome.flush();
+console.log(chrome.runtime.getURL()); // undefined
+chrome.tabs.query({}, function tabsHandler(list) {
+   // unreachable point. Function tabsHandler will never be called
+});
+```
+
+## Difference from 0.2 version
+
+We remove all predefined properties and behavior.
+You must define all stubs behavior by your self.
+
+**For example**
+
+```js
+before(function () {
+   chrome.runtime.id = 'my_test_id';
+   chrome.runtime.getURL = function (path) {
+      return 'chrome-extension://' + chrome.runtime.id + '/' + path;
+   };
+});
+```
+
+## Supported namespaces
+
+1. [chrome.alarms](https://developer.chrome.com/extensions/alarms)
+2. [chrome.bookmarks](https://developer.chrome.com/extensions/bookmarks)
+3. [chrome.browserAction](https://developer.chrome.com/extensions/browserAction)
+4. [chrome.browsingData](https://developer.chrome.com/extensions/browsingData)
+5. [chrome.certificateProvider](https://developer.chrome.com/extensions/certificateProvider)
+6. [chrome.commands](https://developer.chrome.com/extensions/commands)
+7. [chrome.contentSettings](https://developer.chrome.com/extensions/contentSettings)
+8. [chrome.contextMenus](https://developer.chrome.com/extensions/contextMenus)
+9. [chrome.cookies](https://developer.chrome.com/extensions/cookies)
+10. [chrome.debugger](https://developer.chrome.com/extensions/debugger)
+11. [chrome.declarativeContent](https://developer.chrome.com/extensions/declarativeContent)
+12. [chrome.desktopCapture](https://developer.chrome.com/extensions/desktopCapture)
+13. [chrome.devtools.inspectedWindow](https://developer.chrome.com/extensions/devtools_inspectedWindow)
+14. [chrome.devtools.network](https://developer.chrome.com/extensions/devtools_network)
+15. [chrome.devtools.panels](https://developer.chrome.com/extensions/devtools_panels)
+16. [chrome.downloads](https://developer.chrome.com/extensions/downloads)
+17. [chrome.extension](https://developer.chrome.com/extensions/extension)
+18. [chrome.extensionTypes](https://developer.chrome.com/extensions/extensionTypes)
+19. [chrome.fontSettings](https://developer.chrome.com/extensions/fontSettings)
+20. [chrome.gcm](https://developer.chrome.com/extensions/gcm)
+21. [chrome.history](https://developer.chrome.com/extensions/history)
+22. [chrome.i18n](https://developer.chrome.com/extensions/i18n)
+23. [chrome.identity](https://developer.chrome.com/extensions/identity)
+24. [chrome.idle](https://developer.chrome.com/extensions/idle)
+25. [chrome.instanceID](https://developer.chrome.com/extensions/instanceID)
+26. [chrome.management](https://developer.chrome.com/extensions/management)
+27. [chrome.notifications](https://developer.chrome.com/extensions/notifications)
+28. [chrome.omnibox](https://developer.chrome.com/extensions/omnibox)
+29. [chrome.pageAction](https://developer.chrome.com/extensions/pageAction)
+30. [chrome.pageCapture](https://developer.chrome.com/extensions/pageCapture)
+31. [chrome.permissions](https://developer.chrome.com/extensions/permissions)
+32. [chrome.printerProvider](https://developer.chrome.com/extensions/printerProvider)
+33. [chrome.privacy](https://developer.chrome.com/extensions/privacy)
+34. [chrome.proxy](https://developer.chrome.com/extensions/proxy)
+35. [chrome.runtime](https://developer.chrome.com/extensions/runtime)
+36. [chrome.sessions](https://developer.chrome.com/extensions/sessions)
+37. [chrome.storage](https://developer.chrome.com/extensions/storage)
+38. [chrome.system.cpu](https://developer.chrome.com/extensions/system_cpu)
+39. [chrome.system.memory](https://developer.chrome.com/extensions/system_memory)
+40. [chrome.system.storage](https://developer.chrome.com/extensions/system_storage)
+41. [chrome.tabCapture](https://developer.chrome.com/extensions/tabCapture)
+42. [chrome.tabs](https://developer.chrome.com/extensions/tabs)
+43. [chrome.topSites](https://developer.chrome.com/extensions/topSites)
+44. [chrome.tts](https://developer.chrome.com/extensions/tts)
+45. [chrome.ttsEngine](https://developer.chrome.com/extensions/ttsEngine)
+46. [chrome.webNavigation](https://developer.chrome.com/extensions/webNavigation)
+47. [chrome.webRequest](https://developer.chrome.com/extensions/webRequest)
+48. [chrome.windows](https://developer.chrome.com/extensions/windows)
+
+## Development and pull request.
+
+Fork this repo and install all dependencies.
+Don't forget check your code style and run tests before send pull request.
+
+**code checking**
+
+```bash
+npm run code
+```
+
+**run tests**
+
+```bash
+npm test
+```
+
+## Any questions?
+
+Feel free to [open issue](https://github.com/acvetkov/sinon-chrome/issues).
+
+
