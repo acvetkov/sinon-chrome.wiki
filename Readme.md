@@ -4,55 +4,48 @@ Mocks for `chrome.*` extensions [api](https://developer.chrome.com/extensions/ap
 
 ## Why this is needed?
 
-To run unit tests for chrome extensions.
+To run unit tests for chrome extensions in node or browser
 
 **Features**
 
-1. Stubs for all methods
-2. Fake chrome events inside
-3. Sinon stubs inside
+1. Stubs for all `chrome.*` methods and properties
+2. Manual events triggering
+3. Plugins to emulate cookies storage, opened tabs, etc
 
 ## How to install
 
-**Install for node**
+**Npm:**
 
 ```bash
 npm install sinon-chrome
 ```
 
-Add chrome mock to your tests
+**Direct download:**  
+[sinon-chrome.js](/dist/sinon-chrome.latest.js)
 
-```js
-before(function() {
-   global.chrome = require('sinon-chrome');
-   // or
-   global.chrome = require('sinon-chrome/chrome-api').create();
-});
-```
-
-**Create bundle for browser**
-
-```bash
-git clone git@github.com:acvetkov/sinon-chrome.git
-cd sinon-chrome
-npm install
-npm run build
-```
-
-Sinon-chrome bundle will be created in  `sinon-chrome/out/build` directory.
-Just add it to your page as CommonJS/RequireJS/global module.
 
 ## How to use
 
-### Methods
+### 1.Make `chrome` global
+**Node**
+```js
+before(function() {
+   global.chrome = require('sinon-chrome');
+});
+```
+
+**Browser**
+```html
+<script src="...sinon-chrome.js">
+```
+
+### 2.Write tests
 
 You can use all sinon stub api to create chrome methods behavior.
 
 **For example**
 
 ```js
-
-global.chrome = require('sinon-chrome');
 
 var domainACookies = [
    {
@@ -267,5 +260,4 @@ npm test
 ## Any questions?
 
 Feel free to [open issue](https://github.com/acvetkov/sinon-chrome/issues).
-
 
