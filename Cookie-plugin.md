@@ -186,3 +186,27 @@ Output will be
 {cause: 'explicit', removed: false, cookie: [object Object]}
 {name: 'cookie-name', value: 'other-cookie-value', domain: 'mega-site.com', hostOnly: true, httpOnly: false, secure: false, session: true, path: '/'}
 ```
+
+Remove cookie
+
+```js
+var params = {
+    url: 'http://mega-site.com',
+    name: 'cookie-name'
+};
+
+chrome.cookies.onChanged.addListener(function (changeInfo) {
+    console.log(changeInfo); 
+});
+
+chrome.cookies.remove(params, function (removeInfo) {
+    console.log(removeInfo);
+});
+```
+
+Output will be
+
+```
+{cookie: [object Object], removed: true, cause: 'explicit'}
+{url: 'http://mega-site.com', name: 'cookie-name'}
+```
