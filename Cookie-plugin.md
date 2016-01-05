@@ -139,3 +139,50 @@ chrome.cookies.state = [
     }
 ];
 ```
+
+chrome.cookie.onChanged will be triggered after cookie fake storage update.
+
+```js
+var params = {
+    url: 'http://mega-site.com',
+    name: 'cookie-name',
+    value: 'cookie-value'
+};
+chrome.cookies.onChanged.addListener(function (changeInfo) {
+    console.log(changeInfo);
+});
+chrome.cookies.set(params, function (cookie) {
+    console.log(cookie);
+});
+```
+
+Output will be
+
+```
+{cause: 'explicit', removed: false, cookie: [object Object]}
+{name: 'cookie-name', value: 'cookie-value', domain: 'mega-site.com', hostOnly: true, httpOnly: false, secure: false, session: true, path: '/'}
+```
+
+You can replace existing cookie
+
+```js
+var params = {
+    url: 'http://mega-site.com',
+    name: 'cookie-name',
+    value: 'other-cookie-value'
+};
+chrome.cookies.onChanged.addListener(function (changeInfo) {
+    console.log(changeInfo);
+});
+chrome.cookies.set(params, function (cookie) {
+    console.log(cookie);
+});
+```
+
+Output will be
+
+```
+{cause: 'overwrite', removed: true, cookie: [object Object]}
+{cause: 'explicit', removed: false, cookie: [object Object]}
+{name: 'cookie-name', value: 'other-cookie-value', domain: 'mega-site.com', hostOnly: true, httpOnly: false, secure: false, session: true, path: '/'}
+```
