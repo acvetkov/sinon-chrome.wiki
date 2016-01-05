@@ -1,0 +1,63 @@
+### What is this
+
+This plugin provides chrome cookies behavior emulation. By default, chrome.cookies.* methods are sinon stubs, but after plugin installing all chrome.cookies.* methods called on fake cookie storage, which keep current cookie state.
+
+### How it works
+
+Before all we should register plugin in chrome object
+
+```js
+var chrome = require('sinon-chrome');
+var CookiePlugin = chrome.plugins.CookiePlugin;
+
+chrome.registerPlugin(new CookiePlugin());
+```
+
+Let's setup initial state for our cookie storage
+
+```js
+chrome.cookies.state = [
+{
+    "domain": ".domain.ru",
+    "expirationDate": 1511612273,
+    "hostOnly": false,
+    "httpOnly": false,
+    "name": "COOKIE_NAME",
+    "path": "/data",
+    "secure": false,
+    "session": false,
+    "storeId": "0",
+    "value": "COOKIE_VALUE"
+  },
+{
+    "domain": "other-domain.ru",
+    "hostOnly": false,
+    "httpOnly": false,
+    "name": "other-cookie",
+    "path": "/",
+    "secure": false,
+    "session": true,
+    "storeId": "0",
+    "value": "123"
+  }
+];
+```
+
+Let's read cookies
+
+```js
+chrome.cookies.getAll({domain: '.domain.com'}, function (list) {
+   console.log(list.length); // 1
+   console.log(list[0].name); // "COOKIE_NAME"
+});
+
+chrome.cookies.getAll({}, function (list) {
+   console.log(list.length); // 2
+   console.log(list[0].name); // "COOKIE_NAME"
+   console.log(list[1].name); // "other-cookie"
+});
+
+chrome.cookies.getAll({domain: 'google.com'}, function (list) {
+   console.log(list.length); // 0
+});
+```
