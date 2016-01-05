@@ -18,7 +18,7 @@ Let's setup initial state for our cookie storage
 ```js
 chrome.cookies.state = [
 {
-    "domain": ".domain.ru",
+    "domain": ".domain.com",
     "expirationDate": 1511612273,
     "hostOnly": false,
     "httpOnly": false,
@@ -30,7 +30,7 @@ chrome.cookies.state = [
     "value": "COOKIE_VALUE"
   },
 {
-    "domain": "other-domain.ru",
+    "domain": "other-domain.com",
     "hostOnly": false,
     "httpOnly": false,
     "name": "other-cookie",
@@ -59,5 +59,27 @@ chrome.cookies.getAll({}, function (list) {
 
 chrome.cookies.getAll({domain: 'google.com'}, function (list) {
    console.log(list.length); // 0
+});
+```
+
+Get cookie via `chrome.cookies.get` method
+
+```js
+var params = {
+   url: 'http:/google.com',
+   name: 'cookie-name'
+};
+chrome.cookies.get(params, function (cookie) {
+   console.log(cookie); // null
+});
+```
+
+```js
+var params = {
+   url: 'http://.domain.com',
+   name: 'COOKIE_NAME'
+};
+chrome.cookies.get(params, function (cookie) {
+   console.log(cookie); // chrome.cookies.Cookie object
 });
 ```
