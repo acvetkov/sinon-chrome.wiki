@@ -43,7 +43,7 @@ chrome.cookies.state = [
 ];
 ```
 
-Let's read cookies
+#### Read cookies
 
 ```js
 chrome.cookies.getAll({domain: '.domain.com'}, function (list) {
@@ -82,4 +82,60 @@ var params = {
 chrome.cookies.get(params, function (cookie) {
    console.log(cookie); // chrome.cookies.Cookie object
 });
+```
+
+#### Write cookies
+
+Append new cookie
+
+```js
+var params = {
+    url: 'http://google.com',
+    name: 'custom_cookie',
+    value: '123'
+};
+
+chrome.cookies.set(params, function (cookie) {
+    console.log(cookie.name); // 'custom_cookie'
+});
+```
+
+after it, fake cookie storage has state
+
+```js
+chrome.cookies.state = [
+    {
+        "domain": ".domain.com",
+        "expirationDate": 1511612273,
+        "hostOnly": false,
+        "httpOnly": false,
+        "name": "COOKIE_NAME",
+        "path": "/data",
+        "secure": false,
+        "session": false,
+        "storeId": "0",
+        "value": "COOKIE_VALUE"
+    },
+    {
+        "domain": "other-domain.com",
+        "hostOnly": false,
+        "httpOnly": false,
+        "name": "other-cookie",
+        "path": "/",
+        "secure": false,
+        "session": true,
+        "storeId": "0",
+        "value": "123"
+    },
+    {
+        name: 'custom_cookie',
+        value: '123',
+        domain: 'google.com',
+        hostOnly: true,
+        httpOnly: false,
+        secure: false,
+        session: true,
+        path: '/'
+    }
+];
 ```
