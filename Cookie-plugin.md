@@ -1,4 +1,4 @@
-### What is this
+### What is it
 
 This plugin provides chrome cookies behavior emulation. By default, chrome.cookies.* methods are sinon stubs, but after plugin installing all chrome.cookies.* methods called on fake cookie storage, which keep current cookie state.
 
